@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/context/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import { RouteMeta } from '@/components/RouteMeta';
 import AppLayout from '@/pages/(app)/layout';
 
 // Public pages
@@ -55,6 +56,7 @@ function RootLayout() {
   return (
     <AuthProvider>
       <ThemeProvider defaultTheme="light">
+        <RouteMeta />
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>

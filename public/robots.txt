@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+Allow: /signin
+Allow: /signup
+Allow: /about
+Allow: /contact
+Allow: /faq
+Allow: /privacy-policy
+Allow: /terms-of-service
+
+# Block authenticated, administrative, and maintenance routes from indexing
+Disallow: /dashboard
+Disallow: /attendance
+Disallow: /grades
+Disallow: /classrooms
+Disallow: /profile
+Disallow: /fee-management
+Disallow: /leave-application
+Disallow: /appointments
+Disallow: /voting
+Disallow: /admin
+Disallow: /faculty
+Disallow: /maintenance
+
+# Replace with your deployed domain when hosting (e.g. https://your-domain.com/sitemap.xml)
+Sitemap: /sitemap.xml
