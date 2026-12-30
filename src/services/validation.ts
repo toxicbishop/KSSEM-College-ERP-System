@@ -8,6 +8,11 @@
 
 import { z } from 'zod';
 
+const fieldError = (requiredMessage: string, invalidTypeMessage = requiredMessage) => ({
+  error: (issue: { input?: unknown }) =>
+    issue.input === undefined ? requiredMessage : invalidTypeMessage,
+});
+
 // ---------------------------------------------------------------------------
 // Profile Change Request Validation
 // ---------------------------------------------------------------------------
@@ -26,16 +31,12 @@ export const ProfileChangeRequestFieldWhitelist = [
 ] as const;
 
 export const createProfileChangeRequestSchema = z.object({
-  fieldName: z.enum(ProfileChangeRequestFieldWhitelist, {
-    required_error: 'Field name is required',
-    invalid_type_error: 'Field name must be one of the allowed fields',
-  }),
-  oldValue: z.string({
-    required_error: 'Old value is required',
-  }),
-  newValue: z.string({
-    required_error: 'New value is required',
-  }).min(1, 'New value cannot be empty'),
+  fieldName: z.enum(
+    ProfileChangeRequestFieldWhitelist,
+    fieldError('Field name is required', 'Field name must be one of the allowed fields')
+  ),
+  oldValue: z.string(fieldError('Old value is required')),
+  newValue: z.string(fieldError('New value is required')).min(1, 'New value cannot be empty'),
 }).refine((data) => data.oldValue !== data.newValue, {
   message: 'Old and new values must differ',
   path: ['newValue'],
@@ -51,20 +52,14 @@ export type ApproveProfileChangeRequestInput = z.infer<typeof approveProfileChan
 export type DenyProfileChangeRequestInput = z.infer<typeof denyProfileChangeRequestSchema>;
 
 export const approveProfileChangeRequestSchema = z.object({
-  requestId: z.string({
-    required_error: 'Request ID is required',
-  }).min(1, 'Request ID cannot be empty'),
+  requestId: z.string(fieldError('Request ID is required')).min(1, 'Request ID cannot be empty'),
   adminNotes: z.string().optional(),
   newValue: z.string().optional(),
 });
 
 export const denyProfileChangeRequestSchema = z.object({
-  requestId: z.string({
-    required_error: 'Request ID is required',
-  }).min(1, 'Request ID cannot be empty'),
-  adminNotes: z.string({
-    required_error: 'Denial reason is required',
-  }).min(5, 'Denial reason must be at least 5 characters'),
+  requestId: z.string(fieldError('Request ID is required')).min(1, 'Request ID cannot be empty'),
+  adminNotes: z.string(fieldError('Denial reason is required')).min(5, 'Denial reason must be at least 5 characters'),
 });
 
 // ---------------------------------------------------------------------------
@@ -104,10 +99,10 @@ export const submitAttendanceSchema = z.object({
   lectureId: z.string().min(1, 'Lecture ID is required'),
   courseId: z.string().min(1, 'Course ID is required'),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format'),
-  status: z.enum(['present', 'absent', 'late', 'excused'], {
-    required_error: 'Attendance status is required',
-    invalid_type_error: 'Status must be one of: present, absent, late, excused',
-  }),
+  status: z.enum(
+    ['present', 'absent', 'late', 'excused'],
+    fieldError('Attendance status is required', 'Status must be one of: present, absent, late, excused')
+  ),
 });
 
 export type SubmitAttendanceInput = z.infer<typeof submitAttendanceSchema>;
